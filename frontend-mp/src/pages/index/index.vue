@@ -47,6 +47,30 @@
         </view>
       </view>
     </view>
+    
+    <!-- 预算进度卡片 -->
+    <view class="budget-section" v-if="statistics && statistics.totalBudget > 0">
+      <view class="budget-header">
+        <text class="budget-title">本月预算</text>
+        <text class="budget-setting" @tap="goBudgetSetting">设置</text>
+      </view>
+      <BudgetProgress
+        :label="''"
+        :budget="statistics.totalBudget"
+        :expense="statistics.totalExpense"
+        :usage-rate="statistics.usageRate"
+        :warning-level="statistics.warningLevel"
+      />
+    </view>
+    
+    <!-- 无预算时的提示 -->
+    <view class="budget-section" v-else>
+      <view class="no-budget-card" @tap="goBudgetSetting">
+        <text class="no-budget-icon">💰</text>
+        <text class="no-budget-text">设置本月预算，理性消费</text>
+        <text class="no-budget-arrow">›</text>
+      </view>
+    </view>
 
     <!-- 账单列表 -->
     <view class="bill-section">
@@ -120,12 +144,16 @@ import { ref, computed, onMounted } from 'vue'
 import { onShow, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app'
 import { useBillStore } from '@/store/bill'
 import { useUserStore } from '@/store/user'
+import { useBudgetStore } from '@/store/budget'
 import { storeToRefs } from 'pinia'
 import { formatDate, getMonthRange } from '@/utils/date'
+import BudgetProgress from '@/components/BudgetProgress.vue'
 
 const billStore = useBillStore()
 const userStore = useUserStore()
+const budgetStore = useBudgetStore()
 const { billList, pageInfo } = storeToRefs(billStore)
+const { statistics } = storeToRefs(budgetStore)
 
 const selectedYear = ref(new Date().getFullYear())
 const selectedMonth = ref(new Date().getMonth() + 1)
@@ -218,9 +246,15 @@ const loadMonthData = async () => {
     await billStore.fetchBillPage({ startDate, endDate })
     // 同时获取按日期分组的数据用于展示
     await billStore.fetchBillList(startDate, endDate)
+    // 获取预算统计数据
+    await budgetStore.fetchStatistics(selectedYear.value, selectedMonth.value)
   } finally {
     loading.value = false
   }
+}
+
+const goBudgetSetting = () => {
+  uni.navigateTo({ url: '/pages/budget-setting/budget-setting' })
 }
 
 // 上拉加载更多
@@ -282,6 +316,61 @@ onShow(() => {
 .header-section {
   position: relative;
   padding-bottom: $spacing-lg;
+}
+
+.budget-section {
+  padding: 0 $spacing-lg;
+  margin-bottom: $spacing-lg;
+}
+
+.budget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-sm;
+}
+
+.budget-title {
+  font-size: $font-size-base;
+  font-weight: 600;
+  color: $text-primary;
+}
+
+.budget-setting {
+  font-size: $font-size-sm;
+  color: $primary-color;
+  font-weight: 500;
+}
+
+.no-budget-card {
+  display: flex;
+  align-items: center;
+  background: $card-bg;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  transition: transform 0.2s;
+  
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.no-budget-icon {
+  font-size: 48rpx;
+  margin-right: $spacing-md;
+}
+
+.no-budget-text {
+  flex: 1;
+  font-size: $font-size-base;
+  color: $text-secondary;
+  font-weight: 500;
+}
+
+.no-budget-arrow {
+  font-size: 36rpx;
+  color: $text-placeholder;
 }
 
 .header-bg {

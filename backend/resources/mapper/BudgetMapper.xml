@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ledger.mapper.BudgetMapper">
+    
+    <select id="selectBudgetList" resultType="com.ledger.entity.vo.BudgetVO">
+        SELECT 
+            b.id,
+            b.year,
+            b.month,
+            b.category_id,
+            b.amount,
+            c.name as category_name,
+            c.icon as category_icon
+        FROM budget b
+        LEFT JOIN category c ON b.category_id = c.id
+        WHERE b.user_id = #{userId}
+        AND b.deleted = 0
+        <if test="year != null">
+            AND b.year = #{year}
+        </if>
+        <if test="month != null">
+            AND b.month = #{month}
+        </if>
+        ORDER BY b.category_id IS NULL DESC, b.category_id
+    </select>
+    
+    <select id="selectBudgetHistory" resultType="com.ledger.entity.vo.BudgetHistoryVO">
+        SELECT 
+            b.year,
+            b.month,
+            SUM(CASE WHEN b.category_id IS NULL THEN b.amount ELSE 0 END) as total_budget,
+            0 as total_expense,
+            0 as usage_rate
+        FROM budget b
+        WHERE b.user_id = #{userId}
+        AND b.deleted = 0
+        AND b.category_id IS NULL
+        GROUP BY b.year, b.month
+        ORDER BY b.year DESC, b.month DESC
+    </select>
+    
+</mapper>
