@@ -70,6 +70,18 @@
         </if>
     </select>
 
+    <select id="sumAmountByCategory" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(amount), 0)
+        FROM bill
+        WHERE deleted = 0 AND user_id = #{userId} AND type = #{type} AND category_id = #{categoryId}
+        <if test="startDate != null">
+            AND bill_date &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND bill_date &lt;= #{endDate}
+        </if>
+    </select>
+
     <select id="selectCategoryStat" resultType="com.ledger.entity.vo.CategoryStatVO">
         SELECT 
             b.category_id,

@@ -96,6 +96,23 @@ INSERT INTO `category` (`name`, `icon`, `type`, `sort_order`, `is_default`) VALU
 ('通讯', 'icon-phone', 0, 8, 1),
 ('其他支出', 'icon-other', 0, 99, 1);
 
+-- 预算表
+DROP TABLE IF EXISTS `budget`;
+CREATE TABLE `budget` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `user_id` BIGINT NOT NULL COMMENT '用户ID',
+    `category_id` BIGINT DEFAULT NULL COMMENT '分类ID(NULL表示总预算)',
+    `budget_month` VARCHAR(7) NOT NULL COMMENT '预算月份(yyyy-MM)',
+    `amount` DECIMAL(12,2) NOT NULL COMMENT '预算金额',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `deleted` TINYINT DEFAULT 0 COMMENT '逻辑删除: 0-未删除 1-已删除',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_user_month_category` (`user_id`, `budget_month`, `category_id`),
+    KEY `idx_user_id` (`user_id`),
+    KEY `idx_budget_month` (`budget_month`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='预算表';
+
 -- 初始化默认收入分类
 INSERT INTO `category` (`name`, `icon`, `type`, `sort_order`, `is_default`) VALUES 
 ('工资', 'icon-salary', 1, 1, 1),

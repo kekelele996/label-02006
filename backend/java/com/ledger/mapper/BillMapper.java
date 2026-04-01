@@ -39,6 +39,12 @@ public interface BillMapper extends BaseMapper<Bill> {
                          @Param("startDate") LocalDate startDate,
                          @Param("endDate") LocalDate endDate);
 
+    BigDecimal sumAmountByCategory(@Param("userId") Long userId,
+                                   @Param("type") Integer type,
+                                   @Param("categoryId") Long categoryId,
+                                   @Param("startDate") LocalDate startDate,
+                                   @Param("endDate") LocalDate endDate);
+
     List<CategoryStatVO> selectCategoryStat(@Param("userId") Long userId,
                                              @Param("type") Integer type,
                                              @Param("startDate") LocalDate startDate,
