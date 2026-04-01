@@ -71,6 +71,16 @@
       </view>
     </view>
 
+    <!-- 预算统计 (仅月度支出时显示) -->
+    <BudgetProgress
+      v-if="period === 'month' && statType === 0 && budgetStatistics"
+      :totalBudget="budgetStatistics.totalBudget"
+      :totalExpense="budgetStatistics.totalExpense"
+      :remainingBudget="budgetStatistics.remainingBudget"
+      :usageRate="budgetStatistics.usageRate"
+      @click="goBudgetSetting"
+    />
+
     <!-- 总额统计 -->
     <view class="total-section">
       <view class="total-card">
@@ -132,12 +142,20 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import { storeToRefs } from 'pinia'
 import { getCategoryStat } from '@/api/statistics'
 import { formatDate } from '@/utils/date'
+import { useBudgetStore } from '@/store/budget'
+import BudgetProgress from '@/components/BudgetProgress.vue'
 
 const statType = ref(0)
 const period = ref('month')
 const categoryStats = ref([])
+
+const budgetStore = useBudgetStore()
+const { statistics } = storeToRefs(budgetStore)
+
+const budgetStatistics = computed(() => statistics.value)
 
 // 当前日期
 const now = new Date()
@@ -264,9 +282,18 @@ const loadData = async () => {
     const { startDate, endDate } = getDateRange()
     const data = await getCategoryStat(statType.value, startDate, endDate)
     categoryStats.value = data || []
+    
+    // 加载预算统计（仅月度支出）
+    if (period.value === 'month' && statType.value === 0) {
+      await budgetStore.fetchBudgetStatistics(selectedMonth.value)
+    }
   } catch (error) {
     console.error('获取统计数据失败', error)
   }
+}
+
+const goBudgetSetting = () => {
+  uni.navigateTo({ url: '/pages/budget-setting/budget-setting' })
 }
 
 watch([statType, period], () => loadData())

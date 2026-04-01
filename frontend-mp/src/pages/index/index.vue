@@ -20,6 +20,15 @@
           </view>
         </picker>
         
+        <BudgetProgress
+          v-if="budgetStatistics"
+          :totalBudget="budgetStatistics.totalBudget"
+          :totalExpense="budgetStatistics.totalExpense"
+          :remainingBudget="budgetStatistics.remainingBudget"
+          :usageRate="budgetStatistics.usageRate"
+          @click="goBudgetSetting"
+        />
+        
         <view class="stats-card">
           <view class="stat-main">
             <view class="stat-item expense-item">
@@ -120,15 +129,21 @@ import { ref, computed, onMounted } from 'vue'
 import { onShow, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app'
 import { useBillStore } from '@/store/bill'
 import { useUserStore } from '@/store/user'
+import { useBudgetStore } from '@/store/budget'
 import { storeToRefs } from 'pinia'
-import { formatDate, getMonthRange } from '@/utils/date'
+import { formatDate, getMonthRange, formatMonth } from '@/utils/date'
+import BudgetProgress from '@/components/BudgetProgress.vue'
 
 const billStore = useBillStore()
 const userStore = useUserStore()
+const budgetStore = useBudgetStore()
 const { billList, pageInfo } = storeToRefs(billStore)
+const { statistics } = storeToRefs(budgetStore)
 
 const selectedYear = ref(new Date().getFullYear())
 const selectedMonth = ref(new Date().getMonth() + 1)
+
+const budgetStatistics = computed(() => statistics.value)
 const loading = ref(false)
 const pickerValue = computed(() => {
   return `${selectedYear.value}-${String(selectedMonth.value).padStart(2, '0')}`
@@ -213,14 +228,21 @@ const loadMonthData = async () => {
   try {
     const date = new Date(selectedYear.value, selectedMonth.value - 1, 1)
     const { startDate, endDate } = getMonthRange(date)
+    const monthStr = formatMonth(date)
     billStore.setCurrentMonth(date)
     // 使用分页接口获取数据
     await billStore.fetchBillPage({ startDate, endDate })
     // 同时获取按日期分组的数据用于展示
     await billStore.fetchBillList(startDate, endDate)
+    // 加载预算统计
+    await budgetStore.fetchBudgetStatistics(monthStr)
   } finally {
     loading.value = false
   }
+}
+
+const goBudgetSetting = () => {
+  uni.navigateTo({ url: '/pages/budget-setting/budget-setting' })
 }
 
 // 上拉加载更多

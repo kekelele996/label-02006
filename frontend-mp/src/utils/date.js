@@ -49,3 +49,16 @@ export const getYearRange = (date = new Date()) => {
     endDate: `${year}-12-31`
   }
 }
+
+export const formatMonth = (date) => {
+  const d = new Date(date)
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  return `${year}-${month}`
+}
+
+export const addMonths = (date, months) => {
+  const d = new Date(date)
+  d.setMonth(d.getMonth() + months)
+  return d
+}
