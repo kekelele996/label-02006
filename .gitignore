@@ -1,0 +1,81 @@
+# ============ 通用 ============
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.temp
+*.swp
+*~
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.sublime-*
+
+# ============ Java / Maven ============
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Maven
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Gradle (如果使用)
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# ============ Node.js / 前端 ============
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# 构建产物
+.output/
+.nuxt/
+.next/
+# 保留小程序构建产物，方便直接使用
+# frontend-mp/dist/ 目录已提交到仓库
+
+# UniApp
+unpackage/
+.hbuilderx/
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# ============ Docker ============
+# 忽略本地 docker 数据卷（如果有）
+docker-data/
+mysql_data/
+
+# ============ 测试 ============
+coverage/
+.nyc_output/
+*.lcov
+
+# ============ 其他 ============
+# 本地配置文件
+*.local
+local.properties
+
+# 敏感信息
+*.pem
+*.key
+*.crt
+secrets/

@@ -1,0 +1,57 @@
+// 主色调 - 更现代的渐变蓝
+$primary-color: #5B7FFF;
+$primary-dark: #4A6CF7;
+$primary-light: #EEF2FF;
+$primary-gradient: linear-gradient(135deg, #5B7FFF 0%, #8B5CF6 100%);
+
+// 语义色 - 更柔和的配色
+$success-color: #10B981;
+$success-light: #D1FAE5;
+$danger-color: #F43F5E;
+$danger-light: #FFE4E6;
+$warning-color: #F59E0B;
+$warning-light: #FEF3C7;
+
+// 中性色 - 更精致的灰度
+$text-primary: #111827;
+$text-secondary: #6B7280;
+$text-tertiary: #9CA3AF;
+$text-placeholder: #D1D5DB;
+$border-color: #E5E7EB;
+$divider-color: #F3F4F6;
+$bg-color: #F8FAFC;
+$bg-secondary: #F1F5F9;
+$card-bg: #FFFFFF;
+
+// 字体大小
+$font-size-xs: 20rpx;
+$font-size-sm: 24rpx;
+$font-size-base: 28rpx;
+$font-size-lg: 32rpx;
+$font-size-xl: 36rpx;
+$font-size-xxl: 48rpx;
+$font-size-huge: 64rpx;
+
+// 间距
+$spacing-xs: 8rpx;
+$spacing-sm: 16rpx;
+$spacing-md: 24rpx;
+$spacing-lg: 32rpx;
+$spacing-xl: 48rpx;
+$spacing-xxl: 64rpx;
+
+// 圆角
+$radius-xs: 8rpx;
+$radius-sm: 12rpx;
+$radius-md: 16rpx;
+$radius-lg: 24rpx;
+$radius-xl: 32rpx;
+$radius-full: 9999rpx;
+
+// 阴影 - 更精致的阴影
+$shadow-xs: 0 1rpx 2rpx rgba(0, 0, 0, 0.05);
+$shadow-sm: 0 2rpx 8rpx rgba(0, 0, 0, 0.04), 0 1rpx 2rpx rgba(0, 0, 0, 0.06);
+$shadow-md: 0 8rpx 24rpx rgba(0, 0, 0, 0.06), 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+$shadow-lg: 0 16rpx 48rpx rgba(0, 0, 0, 0.08), 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+$shadow-card: 0 4rpx 20rpx rgba(91, 127, 255, 0.08);
+$shadow-float: 0 12rpx 40rpx rgba(91, 127, 255, 0.2);

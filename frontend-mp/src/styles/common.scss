@@ -1,0 +1,136 @@
+@import './variables.scss';
+
+page {
+  background-color: $bg-color;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: $font-size-base;
+  color: $text-primary;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text {
+  box-sizing: border-box;
+}
+
+.container {
+  padding: $spacing-lg;
+}
+
+.card {
+  background-color: $card-bg;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.text-primary {
+  color: $text-primary;
+}
+
+.text-secondary {
+  color: $text-secondary;
+}
+
+.text-success {
+  color: $success-color;
+}
+
+.text-danger {
+  color: $danger-color;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.font-bold {
+  font-weight: 600;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96rpx;
+  border-radius: $radius-lg;
+  font-size: $font-size-lg;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  
+  &.btn-primary {
+    background: $primary-gradient;
+    color: #FFFFFF;
+    box-shadow: $shadow-float;
+    
+    &:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+  }
+  
+  &.btn-outline {
+    background-color: transparent;
+    border: 2rpx solid $border-color;
+    color: $text-secondary;
+    
+    &:active {
+      background-color: $bg-secondary;
+    }
+  }
+  
+  &.btn-disabled {
+    background: $divider-color;
+    color: $text-placeholder;
+    box-shadow: none;
+  }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+  
+  .empty-icon {
+    width: 200rpx;
+    height: 200rpx;
+    margin-bottom: $spacing-lg;
+    opacity: 0.6;
+  }
+  
+  .empty-text {
+    color: $text-tertiary;
+    font-size: $font-size-base;
+  }
+}
+
+// 毛玻璃效果
+.glass {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20rpx);
+  -webkit-backdrop-filter: blur(20rpx);
+}
