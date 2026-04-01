@@ -45,6 +45,56 @@
             </view>
           </view>
         </view>
+
+        <!-- 预算卡片 -->
+        <view class="budget-card" v-if="budgetOverview.totalBudget > 0" @tap="goBudgetSetting">
+          <view class="budget-header">
+            <view class="budget-title-row">
+              <text class="budget-title">本月预算</text>
+              <view class="budget-enter">
+                <text class="enter-text">查看详情</text>
+                <text class="enter-arrow">›</text>
+              </view>
+            </view>
+            
+            <!-- 预算提醒 -->
+            <view v-if="budgetOverview.overallWarnStatus > 0" class="budget-warning" :class="budgetOverview.overallWarnStatus === 2 ? 'danger' : 'warning'">
+              <text class="warning-icon">{{ budgetOverview.overallWarnStatus === 2 ? '⚠️' : '⚡' }}</text>
+              <text class="warning-text">
+                {{ budgetOverview.overallWarnStatus === 2 ? '已超预算！请控制支出' : '预算即将用完，请留意' }}
+              </text>
+            </view>
+          </view>
+          
+          <BudgetProgress
+            :label="'总预算'"
+            :total-amount="budgetOverview.totalBudget"
+            :spent-amount="budgetOverview.totalSpent"
+            :remaining-amount="budgetOverview.totalRemaining"
+            :usage-rate="budgetOverview.overallUsageRate"
+            :warn-status="budgetOverview.overallWarnStatus"
+          />
+          
+          <!-- 分类预算预警 -->
+          <view v-if="budgetOverview.categoryBudgets && budgetOverview.categoryBudgets.length > 0" class="category-warnings">
+            <view 
+              v-for="b in budgetOverview.categoryBudgets.filter(item => item.warnStatus > 0)" 
+              :key="b.id"
+              class="category-warning-item"
+              :class="b.warnStatus === 2 ? 'danger' : 'warning'"
+            >
+              <text class="category-name">{{ b.categoryName }}</text>
+              <text class="category-rate">{{ b.usageRate }}%</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 未设置预算提示 -->
+        <view v-else class="no-budget-card" @tap="goBudgetSetting">
+          <text class="no-budget-icon">💰</text>
+          <text class="no-budget-text">还没设置预算？点击设置每月预算</text>
+          <text class="no-budget-arrow">›</text>
+        </view>
       </view>
     </view>
 
@@ -120,12 +170,16 @@ import { ref, computed, onMounted } from 'vue'
 import { onShow, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app'
 import { useBillStore } from '@/store/bill'
 import { useUserStore } from '@/store/user'
+import { useBudgetStore } from '@/store/budget'
 import { storeToRefs } from 'pinia'
 import { formatDate, getMonthRange } from '@/utils/date'
+import BudgetProgress from '@/components/BudgetProgress.vue'
 
 const billStore = useBillStore()
 const userStore = useUserStore()
+const budgetStore = useBudgetStore()
 const { billList, pageInfo } = storeToRefs(billStore)
+const { overview: budgetOverview } = storeToRefs(budgetStore)
 
 const selectedYear = ref(new Date().getFullYear())
 const selectedMonth = ref(new Date().getMonth() + 1)
@@ -218,6 +272,8 @@ const loadMonthData = async () => {
     await billStore.fetchBillPage({ startDate, endDate })
     // 同时获取按日期分组的数据用于展示
     await billStore.fetchBillList(startDate, endDate)
+    // 加载预算数据
+    await budgetStore.fetchOverview(selectedYear.value, selectedMonth.value)
   } finally {
     loading.value = false
   }
@@ -243,6 +299,8 @@ onPullDownRefresh(async () => {
 })
 
 const goAddBill = () => uni.navigateTo({ url: '/pages/add-bill/add-bill' })
+
+const goBudgetSetting = () => uni.navigateTo({ url: '/pages/budget-setting/budget-setting' })
 
 const editBill = (bill) => {
   uni.navigateTo({ url: `/pages/add-bill/add-bill?id=${bill.id}&data=${encodeURIComponent(JSON.stringify(bill))}` })
@@ -551,6 +609,137 @@ onShow(() => {
     
     &.income { color: $success-color; }
     &.expense { color: $text-primary; }
+  }
+}
+
+.budget-card {
+  margin-top: $spacing-lg;
+  padding: $spacing-lg;
+  background: linear-gradient(135deg, #F8FAFF 0%, #FFFFFF 100%);
+  border-radius: $radius-xl;
+  border: 1rpx solid #E6EEFF;
+  
+  &:active {
+    opacity: 0.9;
+  }
+  
+  .budget-header {
+    margin-bottom: $spacing-md;
+    
+    .budget-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: $spacing-md;
+      
+      .budget-title {
+        font-size: $font-size-lg;
+        font-weight: 600;
+        color: $text-primary;
+      }
+      
+      .budget-enter {
+        display: flex;
+        align-items: center;
+        
+        .enter-text {
+          font-size: $font-size-sm;
+          color: $primary-color;
+          margin-right: 4rpx;
+        }
+        
+        .enter-arrow {
+          font-size: $font-size-base;
+          color: $primary-color;
+        }
+      }
+    }
+    
+    .budget-warning {
+      display: flex;
+      align-items: center;
+      padding: $spacing-sm $spacing-md;
+      border-radius: $radius-md;
+      
+      &.warning {
+        background: #FFFBEB;
+      }
+      
+      &.danger {
+        background: #FEF2F2;
+      }
+      
+      .warning-icon {
+        font-size: 28rpx;
+        margin-right: $spacing-xs;
+      }
+      
+      .warning-text {
+        font-size: $font-size-sm;
+        color: $text-secondary;
+      }
+    }
+  }
+  
+  .category-warnings {
+    margin-top: $spacing-md;
+    padding-top: $spacing-md;
+    border-top: 1rpx solid $divider-color;
+    
+    .category-warning-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: $spacing-xs 0;
+      
+      &.warning .category-name,
+      &.warning .category-rate {
+        color: #F59E0B;
+      }
+      
+      &.danger .category-name,
+      &.danger .category-rate {
+        color: $danger-color;
+      }
+      
+      .category-name {
+        font-size: $font-size-sm;
+      }
+      
+      .category-rate {
+        font-size: $font-size-sm;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.no-budget-card {
+  margin-top: $spacing-lg;
+  padding: $spacing-lg;
+  display: flex;
+  align-items: center;
+  background: $card-bg;
+  border-radius: $radius-xl;
+  
+  &:active {
+    opacity: 0.9;
+  }
+  
+  .no-budget-icon {
+    font-size: 40rpx;
+    margin-right: $spacing-md;
+  }
+  
+  .no-budget-text {
+    flex: 1;
+    font-size: $font-size-sm;
+    color: $text-secondary;
+  }
+  
+  .no-budget-arrow {
+    font-size: $font-size-base;
+    color: $text-tertiary;
   }
 }
 
