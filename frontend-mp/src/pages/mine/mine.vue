@@ -92,6 +92,28 @@
           <text class="menu-arrow">›</text>
         </view>
         
+        <view class="menu-item" @tap="goToBudgetSetting">
+          <view class="menu-icon" style="background: linear-gradient(135deg, #66BB6A 0%, #43A047 100%);">
+            <text>💰</text>
+          </view>
+          <view class="menu-content">
+            <text class="menu-title">预算设置</text>
+            <text class="menu-desc">设置月度预算，控制支出</text>
+          </view>
+          <text class="menu-arrow">›</text>
+        </view>
+        
+        <view class="menu-item" @tap="goToBudgetHistory">
+          <view class="menu-icon" style="background: linear-gradient(135deg, #26C6DA 0%, #00ACC1 100%);">
+            <text>📊</text>
+          </view>
+          <view class="menu-content">
+            <text class="menu-title">预算历史</text>
+            <text class="menu-desc">查看历史预算执行情况</text>
+          </view>
+          <text class="menu-arrow">›</text>
+        </view>
+        
         <view class="menu-item" @tap="showAbout">
           <view class="menu-icon" style="background: linear-gradient(135deg, #42A5F5 0%, #5C6BC0 100%);">
             <text>ℹ️</text>
@@ -151,6 +173,14 @@ const handleUserTap = async () => {
 
 const goToCategory = () => {
   uni.switchTab({ url: '/pages/category/category' })
+}
+
+const goToBudgetSetting = () => {
+  uni.navigateTo({ url: '/pages/budget-setting/budget-setting' })
+}
+
+const goToBudgetHistory = () => {
+  uni.navigateTo({ url: '/pages/budget-history/budget-history' })
 }
 
 const showAbout = () => {
