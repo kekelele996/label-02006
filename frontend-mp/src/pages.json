@@ -41,6 +41,22 @@
         "navigationBarBackgroundColor": "#4F8EF7",
         "navigationBarTextStyle": "white"
       }
+    },
+    {
+      "path": "pages/budget-setting/budget-setting",
+      "style": {
+        "navigationBarTitleText": "预算设置",
+        "navigationBarBackgroundColor": "#4F8EF7",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/budget-history/budget-history",
+      "style": {
+        "navigationBarTitleText": "预算历史",
+        "navigationBarBackgroundColor": "#4F8EF7",
+        "navigationBarTextStyle": "white"
+      }
     }
   ],
   "globalStyle": {
